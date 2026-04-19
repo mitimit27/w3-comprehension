@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flora and Ulysses 3주차 퀴즈</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&display=swap');
+        body { font-family: 'Noto Sans KR', sans-serif; background-color: #f3f4f6; }
+        .card { transition: transform 0.3s ease; }
+        .card:hover { transform: translateY(-5px); }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+    <div id="app" class="max-w-2xl mx-auto bg-white rounded-2xl shadow-xl overflow-hidden">
+        <!-- Header -->
+        <div class="bg-indigo-600 p-6 text-white text-center">
+            <h1 class="text-2xl font-bold">Flora and Ulysses 3주차 복습</h1>
+            <p class="text-indigo-100 mt-2">챕터 20~28: 어휘 및 문학적 상징 테스트</p>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="w-full bg-gray-200 h-2">
+            <div id="progress" class="bg-indigo-400 h-2 transition-all duration-500" style="width: 0%"></div>
+        </div>
+
+        <!-- Quiz Content -->
+        <div class="p-6">
+            <div id="quiz-container">
+                <div id="question-header" class="mb-4">
+                    <span id="q-number" class="text-indigo-600 font-bold text-lg">질문 1</span>
+                    <h2 id="q-text" class="text-xl text-gray-800 mt-2 font-medium">문제를 불러오는 중...</h2>
+                </div>
+
+                <div id="options" class="space-y-3">
+                    <!-- Options will be injected here -->
+                </div>
+
+                <div id="feedback" class="mt-6 p-4 rounded-lg hidden">
+                    <p id="feedback-text" class="font-bold"></p>
+                    <p id="rationale-text" class="text-sm mt-1 text-gray-600"></p>
+                </div>
+            </div>
+
+            <!-- Result Screen -->
+            <div id="result-container" class="hidden text-center py-8">
+                <div class="text-6xl mb-4">🏆</div>
+                <h2 class="text-3xl font-bold text-gray-800">테스트 완료!</h2>
+                <p id="score-display" class="text-xl mt-2 text-gray-600"></p>
+                <button onclick="location.reload()" class="mt-8 bg-indigo-600 text-white px-8 py-3 rounded-full font-bold hover:bg-indigo-700 transition">다시 도전하기</button>
+            </div>
+        </div>
+
+        <!-- Navigation -->
+        <div id="nav-container" class="p-6 bg-gray-50 border-t flex justify-between items-center">
+            <div id="hint-container">
+                <button id="hint-btn" onclick="showHint()" class="text-gray-500 text-sm flex items-center hover:text-indigo-600">
+                    💡 힌트 보기
+                </button>
+                <p id="hint-text" class="text-xs text-gray-400 mt-1 hidden italic"></p>
+            </div>
+            <button id="next-btn" onclick="nextQuestion()" class="bg-indigo-600 text-white px-6 py-2 rounded-lg font-bold disabled:opacity-50 disabled:cursor-not-allowed hidden">다음 문제</button>
+        </div>
+    </div>
+
+    <script>
+        const quizData = [
+            {
+                question: "챕터 20에서 울리세스의 시에 대해 윌리엄 스파이버는 'Literal'하다고 말합니다. 이 단어의 의미는?",
+                options: ["비유적인", "문자 그대로의", "추상적인", "상상력이 풍부한"],
+                correct: 1,
+                hint: "다람쥐가 '진짜로' 배가 고프다는 사실을 강조할 때 쓴 말이에요.",
+                rationale: "Literal은 과장이나 비유 없이 말한 내용 그대로를 의미할 때 사용됩니다."
+            },
+            {
+                question: "윌리엄 스파이버는 우주가 'Random'한 곳이라고 주장합니다. 그가 생각하는 우주는 어떤 곳일까요?",
+                options: ["정해진 운명이 있는 곳", "규칙적이고 안전한 곳", "아무런 인과관계나 의미가 없는 곳", "슈퍼히어로가 지키는 곳"],
+                correct: 2,
+                hint: "예측 불가능하고 특별한 목적 없이 일어나는 상태를 뜻해요.",
+                rationale: "Random은 어떠한 계획이나 의도 없이 무작위로 돌아간다는 의미입니다."
+            },
+            {
+                question: "플로라가 윌리엄의 잘난 체를 보며 느낀 'Annoyance'의 뜻은?",
+                options: ["즐거움", "슬픔", "짜증/성가심", "존경"],
+                correct: 2,
+                hint: "누군가 귀찮게 하거나 신경을 건드릴 때 느끼는 기분이에요.",
+                rationale: "Annoyance는 성가신 일이나 사람 때문에 기분이 상한 상태를 뜻합니다."
+            },
+            {
+                question: "과거 회상 중 인칸데스토가 세척액 통에 빠진 상황을 설명하는 단어로, '잠기다'라는 뜻은?",
+                options: ["Submerge", "Surround", "Surface", "Support"],
+                correct: 0,
+                hint: "잠수함(Submarine)과 어원이 같아요.",
+                rationale: "Submerge는 액체 속에 완전히 잠기게 하거나 잠기는 동작을 뜻합니다."
+            },
+            {
+                question: "플로라가 윌리엄에게 'Do you doubt him?'이라고 물었을 때, Doubt의 뜻은?",
+                options: ["칭찬하다", "의심하다", "기대하다", "기억하다"],
+                correct: 1,
+                hint: "확신이 서지 않을 때 갖게 되는 마음입니다.",
+                rationale: "Doubt는 확실하지 않다고 느끼거나 믿지 못하는 상태를 말합니다."
+            },
+            {
+                question: "슈퍼히어로에게 반드시 존재하며, 주인공과 대립하는 '최대의 적'을 뜻하는 용어는?",
+                options: ["Sidekick", "Protector", "Arch-nemesis", "Civilian"],
+                correct: 2,
+                hint: "플로라가 자신의 엄마를 이렇게 부르기도 했습니다.",
+                rationale: "Arch-nemesis는 히어로가 반드시 물리쳐야 하는 가장 강력한 숙적을 뜻합니다."
+            },
+            {
+                question: "플로라가 아빠의 지시에 따라 'Dutifully' 상자 뚜껑을 닫았습니다. 여기서 Dutifully의 의미는?",
+                options: ["난폭하게", "비밀스럽게", "우연히", "고분고분하게/의무적으로"],
+                correct: 3,
+                hint: "의무(Duty)를 다하듯 말을 잘 듣는 태도입니다.",
+                rationale: "Dutifully는 해야 할 의무를 다하듯 복종하거나 순종하는 모습을 표현합니다."
+            },
+            {
+                question: "도넛 매장에서 플로라는 '우리는 모두 커피에 담기길 기다리는 도넛일지 모른다'고 생각합니다. 이때 Dunk의 뜻은?",
+                options: ["부수다", "잠그다/적시다", "튀기다", "설탕을 뿌리다"],
+                correct: 1,
+                hint: "농구의 덩크 슛처럼 위에서 아래로 담그는 동작이에요.",
+                rationale: "Dunk는 빵 등을 커피나 우유 같은 액체에 잠깐 담그는 것을 의미합니다."
+            },
+            {
+                question: "플로라가 시간을 벌기 위해 아빠를 혼란스럽게 하려 할 때 쓴 전략 'Obfuscate'의 뜻은?",
+                options: ["설명하다", "애매하게 만들다", "항복하다", "도와주다"],
+                correct: 1,
+                hint: "진실을 밝히기보다 흐릿하게 만드는 행동입니다.",
+                rationale: "Obfuscate는 상대방이 이해하기 어렵도록 상황이나 말을 흐리는 것을 뜻합니다."
+            },
+            {
+                question: "윌리엄(무작위성 주장)과 플로라(의미 찾기)의 핵심 갈등을 보여주는 키워드는?",
+                options: ["돈 vs 가난", "전쟁 vs 평화", "무작위 vs 의미(Random vs Meaning)", "자연 vs 도시"],
+                correct: 2,
+                hint: "세상을 무의미한 우연으로 보느냐, 특별한 징후로 보느냐의 차이예요.",
+                rationale: "우주는 무작위하다는 윌리엄과 슈퍼히어로적 의미를 찾는 플로라의 가치관 대립이 3주차의 핵심입니다."
+            }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+        let answered = false;
+
+        function loadQuestion() {
+            const q = quizData[currentQuestion];
+            document.getElementById('q-number').innerText = `질문 ${currentQuestion + 1} / ${quizData.length}`;
+            document.getElementById('q-text').innerText = q.question;
+            document.getElementById('progress').style.width = `${((currentQuestion) / quizData.length) * 100}%`;
+            
+            const optionsContainer = document.getElementById('options');
+            optionsContainer.innerHTML = '';
+            
+            q.options.forEach((opt, index) => {
+                const btn = document.createElement('button');
+                btn.className = "w-full text-left p-4 border-2 border-gray-200 rounded-xl hover:border-indigo-400 hover:bg-indigo-50 transition card";
+                btn.innerText = opt;
+                btn.onclick = () => checkAnswer(index);
+                optionsContainer.appendChild(btn);
+            });
+
+            document.getElementById('feedback').classList.add('hidden');
+            document.getElementById('next-btn').classList.add('hidden');
+            document.getElementById('hint-text').classList.add('hidden');
+            answered = false;
+        }
+
+        function checkAnswer(index) {
+            if (answered) return;
+            answered = true;
+            
+            const q = quizData[currentQuestion];
+            const feedback = document.getElementById('feedback');
+            const feedbackText = document.getElementById('feedback-text');
+            const rationaleText = document.getElementById('rationale-text');
+            const options = document.getElementById('options').children;
+
+            if (index === q.correct) {
+                score++;
+                feedbackText.innerText = "정답입니다! 🎉";
+                feedbackText.className = "text-green-600 font-bold";
+                feedback.className = "mt-6 p-4 rounded-lg bg-green-50 block";
+                options[index].classList.add('border-green-500', 'bg-green-50');
+            } else {
+                feedbackText.innerText = "아쉽네요! 오답입니다.";
+                feedbackText.className = "text-red-600 font-bold";
+                feedback.className = "mt-6 p-4 rounded-lg bg-red-50 block";
+                options[index].classList.add('border-red-500', 'bg-red-50');
+                options[q.correct].classList.add('border-green-500', 'bg-green-50');
+            }
+
+            rationaleText.innerText = q.rationale;
+            document.getElementById('next-btn').classList.remove('hidden');
+        }
+
+        function nextQuestion() {
+            currentQuestion++;
+            if (currentQuestion < quizData.length) {
+                loadQuestion();
+            } else {
+                showResult();
+            }
+        }
+
+        function showHint() {
+            const hintText = document.getElementById('hint-text');
+            hintText.innerText = quizData[currentQuestion].hint;
+            hintText.classList.toggle('hidden');
+        }
+
+        function showResult() {
+            document.getElementById('progress').style.width = "100%";
+            document.getElementById('quiz-container').classList.add('hidden');
+            document.getElementById('nav-container').classList.add('hidden');
+            document.getElementById('result-container').classList.remove('hidden');
+            document.getElementById('score-display').innerText = `${quizData.length}문제 중 ${score}문제를 맞히셨습니다!`;
+        }
+
+        // Initialize
+        loadQuestion();
+    </script>
+</body>
+</html>
